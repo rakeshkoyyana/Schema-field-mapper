@@ -1,0 +1,320 @@
+{
+  "mapping_version": "1.0",
+  "source": "legacy_hrm (MySQL)",
+  "destination": "people_platform (MongoDB)",
+  "generated_at": "2026-08-12T16:54:58Z",
+  "tables": [
+    {
+      "source_table": "locations",
+      "destination_collection": "locations",
+      "confidence": 0.99,
+      "reasoning": "Both represent a physical work location with address, region, and timezone attributes; collection is a near 1:1 structural match to the source table.",
+      "field_mappings": [
+        {
+          "source_field": "loc_id",
+          "destination_field": "_id",
+          "type_transform": "INT -> ObjectId",
+          "confidence": 0.99,
+          "reasoning": "'loc_id' in locations is semantically equivalent to '_id' based on field name, type family, and domain role.",
+          "notes": "Requires ID-generation/lookup strategy; store original loc_id as legacy_id for traceability."
+        },
+        {
+          "source_field": "loc_cd",
+          "destination_field": "code",
+          "type_transform": "VARCHAR -> String",
+          "confidence": 0.99,
+          "reasoning": "'loc_cd' in locations is semantically equivalent to 'code' based on field name, type family, and domain role.",
+          "notes": null
+        },
+        {
+          "source_field": "loc_nm",
+          "destination_field": "name",
+          "type_transform": "VARCHAR -> String",
+          "confidence": 0.99,
+          "reasoning": "'loc_nm' in locations is semantically equivalent to 'name' based on field name, type family, and domain role.",
+          "notes": null
+        },
+        {
+          "source_field": "city",
+          "destination_field": "city",
+          "type_transform": "VARCHAR -> String",
+          "confidence": 0.99,
+          "reasoning": "'city' in locations is semantically equivalent to 'city' based on field name, type family, and domain role.",
+          "notes": null
+        },
+        {
+          "source_field": "state_prov",
+          "destination_field": "stateOrProvince",
+          "type_transform": "VARCHAR -> String",
+          "confidence": 0.99,
+          "reasoning": "'state_prov' in locations is semantically equivalent to 'stateOrProvince' based on field name, type family, and domain role.",
+          "notes": null
+        },
+        {
+          "source_field": "country_cd",
+          "destination_field": "country",
+          "type_transform": "CHAR(2) -> String",
+          "confidence": 0.99,
+          "reasoning": "'country_cd' in locations is semantically equivalent to 'country' based on field name, type family, and domain role.",
+          "notes": "Same ISO 3166-1 alpha-2 code space, no lookup needed."
+        },
+        {
+          "source_field": "postal_cd",
+          "destination_field": "postalCode",
+          "type_transform": "VARCHAR -> String",
+          "confidence": 0.99,
+          "reasoning": "'postal_cd' in locations is semantically equivalent to 'postalCode' based on field name, type family, and domain role.",
+          "notes": null
+        },
+        {
+          "source_field": "tz_cd",
+          "destination_field": "timezone",
+          "type_transform": "VARCHAR -> String",
+          "confidence": 0.99,
+          "reasoning": "'tz_cd' in locations is semantically equivalent to 'timezone' based on field name, type family, and domain role.",
+          "notes": null
+        }
+      ],
+      "unmapped_source_fields": [],
+      "unmapped_destination_fields": []
+    },
+    {
+      "source_table": "emp_master",
+      "destination_collection": "employees",
+      "confidence": 0.99,
+      "reasoning": "Both represent the core employee entity: one row/document per person with identity, employment, compensation, contact, department, and location attributes.",
+      "field_mappings": [
+        {
+          "source_field": "emp_id",
+          "destination_field": "_id",
+          "type_transform": "INT -> ObjectId",
+          "confidence": 0.99,
+          "reasoning": "Primary key maps to MongoDB _id; ID generation strategy required.",
+          "notes": "Requires ID-generation/lookup strategy; store original emp_id as legacy_id for traceability."
+        },
+        {
+          "source_field": "emp_cd",
+          "destination_field": "employeeCode",
+          "type_transform": "VARCHAR -> String",
+          "confidence": 0.99,
+          "reasoning": "'emp_cd' in emp_master is semantically equivalent to 'employeeCode' based on field name, type family, and domain role.",
+          "notes": null
+        },
+        {
+          "source_field": "f_name",
+          "destination_field": "fullName.firstName",
+          "type_transform": "VARCHAR -> String (nested path)",
+          "confidence": 0.99,
+          "reasoning": "Flat field promoted into the fullName sub-document.",
+          "notes": null
+        },
+        {
+          "source_field": "l_name",
+          "destination_field": "fullName.lastName",
+          "type_transform": "VARCHAR -> String (nested path)",
+          "confidence": 0.99,
+          "reasoning": "Flat field promoted into the fullName sub-document.",
+          "notes": null
+        },
+        {
+          "source_field": "dob",
+          "destination_field": null,
+          "type_transform": "DATE -> (unmapped)",
+          "confidence": 0.2,
+          "reasoning": "No destination field exists for date of birth in the target employees schema.",
+          "notes": null
+        },
+        {
+          "source_field": "hire_dt",
+          "destination_field": "employment.startDate",
+          "type_transform": "DATETIME -> ISODate",
+          "confidence": 0.99,
+          "reasoning": "'hire_dt' in emp_master is semantically equivalent to 'employment.startDate' based on field name, type family, and domain role.",
+          "notes": null
+        },
+        {
+          "source_field": "term_dt",
+          "destination_field": "employment.endDate",
+          "type_transform": "DATETIME -> ISODate",
+          "confidence": 0.99,
+          "reasoning": "'term_dt' in emp_master is semantically equivalent to 'employment.endDate' based on field name, type family, and domain role.",
+          "notes": "Null when employee is still active, same semantics as source."
+        },
+        {
+          "source_field": "dept_id",
+          "destination_field": "department.departmentId",
+          "type_transform": "INT -> ObjectId (FK re-resolution)",
+          "confidence": 0.99,
+          "reasoning": "'dept_id' in emp_master is semantically equivalent to 'department.departmentId' based on field name, type family, and domain role.",
+          "notes": "Requires join against dept_info -> departments._id mapping table built during migration."
+        },
+        {
+          "source_field": "mgr_emp_id",
+          "destination_field": "employment.managerId",
+          "type_transform": "INT -> ObjectId (FK re-resolution)",
+          "confidence": 0.99,
+          "reasoning": "'mgr_emp_id' in emp_master is semantically equivalent to 'employment.managerId' based on field name, type family, and domain role.",
+          "notes": "Self-referencing FK; resolve via emp_id -> _id lookup table after employees are migrated."
+        },
+        {
+          "source_field": "job_lvl_cd",
+          "destination_field": "employment.jobLevel",
+          "type_transform": "VARCHAR -> String",
+          "confidence": 0.99,
+          "reasoning": "'job_lvl_cd' in emp_master is semantically equivalent to 'employment.jobLevel' based on field name, type family, and domain role.",
+          "notes": null
+        },
+        {
+          "source_field": "base_sal",
+          "destination_field": "compensation.baseSalary",
+          "type_transform": "DECIMAL(12,2) -> Number",
+          "confidence": 0.99,
+          "reasoning": "'base_sal' in emp_master is semantically equivalent to 'compensation.baseSalary' based on field name, type family, and domain role.",
+          "notes": "Verify precision/rounding when casting DECIMAL to BSON double or Decimal128."
+        },
+        {
+          "source_field": "sal_currency",
+          "destination_field": "compensation.currency",
+          "type_transform": "CHAR(3) -> String",
+          "confidence": 0.99,
+          "reasoning": "'sal_currency' in emp_master is semantically equivalent to 'compensation.currency' based on field name, type family, and domain role.",
+          "notes": null
+        },
+        {
+          "source_field": "work_email",
+          "destination_field": "contact.email",
+          "type_transform": "VARCHAR -> String",
+          "confidence": 0.99,
+          "reasoning": "'work_email' in emp_master is semantically equivalent to 'contact.email' based on field name, type family, and domain role.",
+          "notes": null
+        },
+        {
+          "source_field": "work_phone",
+          "destination_field": "contact.phone",
+          "type_transform": "VARCHAR -> String",
+          "confidence": 0.99,
+          "reasoning": "'work_phone' in emp_master is semantically equivalent to 'contact.phone' based on field name, type family, and domain role.",
+          "notes": null
+        },
+        {
+          "source_field": "office_loc_id",
+          "destination_field": "location.locationId",
+          "type_transform": "INT -> ObjectId (FK re-resolution)",
+          "confidence": 0.99,
+          "reasoning": "'office_loc_id' in emp_master is semantically equivalent to 'location.locationId' based on field name, type family, and domain role.",
+          "notes": "Requires join against locations -> locations._id mapping table built during migration."
+        },
+        {
+          "source_field": "is_remote",
+          "destination_field": "employment.isRemote",
+          "type_transform": "TINYINT(1) -> Boolean",
+          "confidence": 0.99,
+          "reasoning": "MySQL boolean integer pattern maps to MongoDB native Boolean.",
+          "notes": null
+        },
+        {
+          "source_field": "rec_stat",
+          "destination_field": "employment.status",
+          "type_transform": "CHAR(1) code -> String enum",
+          "confidence": 0.99,
+          "reasoning": "Single-char codes require a lookup transform to readable strings.",
+          "notes": "Transform: A -> active, I -> inactive, T -> terminated"
+        },
+        {
+          "source_field": "created_ts",
+          "destination_field": "meta.createdAt",
+          "type_transform": "DATETIME -> ISODate",
+          "confidence": 0.99,
+          "reasoning": "'created_ts' in emp_master is semantically equivalent to 'meta.createdAt' based on field name, type family, and domain role.",
+          "notes": null
+        },
+        {
+          "source_field": "updated_ts",
+          "destination_field": "meta.updatedAt",
+          "type_transform": "DATETIME -> ISODate",
+          "confidence": 0.99,
+          "reasoning": "'updated_ts' in emp_master is semantically equivalent to 'meta.updatedAt' based on field name, type family, and domain role.",
+          "notes": null
+        }
+      ],
+      "unmapped_source_fields": [
+        "dob"
+      ],
+      "unmapped_destination_fields": [
+        "department.code",
+        "department.name",
+        "location.code",
+        "location.name",
+        "location.city",
+        "location.country",
+        "location.timezone"
+      ]
+    },
+    {
+      "source_table": "dept_info",
+      "destination_collection": "departments",
+      "confidence": 0.99,
+      "reasoning": "Both represent the organizational department entity, including self-referencing parent hierarchy and a designated department head.",
+      "field_mappings": [
+        {
+          "source_field": "dept_id",
+          "destination_field": "_id",
+          "type_transform": "INT -> ObjectId",
+          "confidence": 0.99,
+          "reasoning": "'dept_id' in dept_info is semantically equivalent to '_id' based on field name, type family, and domain role.",
+          "notes": "Requires ID-generation/lookup strategy; store original dept_id as legacy_id for traceability."
+        },
+        {
+          "source_field": "dept_cd",
+          "destination_field": "code",
+          "type_transform": "VARCHAR -> String",
+          "confidence": 0.99,
+          "reasoning": "'dept_cd' in dept_info is semantically equivalent to 'code' based on field name, type family, and domain role.",
+          "notes": null
+        },
+        {
+          "source_field": "dept_nm",
+          "destination_field": "name",
+          "type_transform": "VARCHAR -> String",
+          "confidence": 0.99,
+          "reasoning": "'dept_nm' in dept_info is semantically equivalent to 'name' based on field name, type family, and domain role.",
+          "notes": null
+        },
+        {
+          "source_field": "parent_dept_id",
+          "destination_field": "parentDepartmentId",
+          "type_transform": "INT -> ObjectId (FK re-resolution)",
+          "confidence": 0.99,
+          "reasoning": "'parent_dept_id' in dept_info is semantically equivalent to 'parentDepartmentId' based on field name, type family, and domain role.",
+          "notes": "Self-referencing FK; resolve via dept_id -> _id lookup table after departments are migrated."
+        },
+        {
+          "source_field": "dept_head_id",
+          "destination_field": "headEmployeeId",
+          "type_transform": "INT -> ObjectId (FK re-resolution)",
+          "confidence": 0.99,
+          "reasoning": "'dept_head_id' in dept_info is semantically equivalent to 'headEmployeeId' based on field name, type family, and domain role.",
+          "notes": "Cross-collection FK; resolve via emp_id -> employees._id lookup table."
+        },
+        {
+          "source_field": "cost_ctr_cd",
+          "destination_field": "costCenterCode",
+          "type_transform": "VARCHAR -> String",
+          "confidence": 0.99,
+          "reasoning": "'cost_ctr_cd' in dept_info is semantically equivalent to 'costCenterCode' based on field name, type family, and domain role.",
+          "notes": null
+        },
+        {
+          "source_field": "dept_stat",
+          "destination_field": "isActive",
+          "type_transform": "CHAR(1) code -> Boolean",
+          "confidence": 0.99,
+          "reasoning": "'dept_stat' in dept_info is semantically equivalent to 'isActive' based on field name, type family, and domain role.",
+          "notes": "Transform: A -> true, I -> false."
+        }
+      ],
+      "unmapped_source_fields": [],
+      "unmapped_destination_fields": []
+    }
+  ]
+}
